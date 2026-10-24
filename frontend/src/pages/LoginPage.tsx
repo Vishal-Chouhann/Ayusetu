@@ -85,8 +85,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onNavigate
           <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-3 text-teal-300">
             <Lock className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl font-black">Sign In to MediVault</h2>
-          <p className="text-xs text-slate-200 mt-1">Unified Medical History & Break-Glass Emergency Platform</p>
+          <h2 className="text-2xl font-black">Sign In to AyuSetu</h2>
+          <p className="text-xs text-slate-200 mt-1">One Patient. One Connected Medical History.</p>
         </div>
 
         {/* Quick Demo Credentials Banner */}

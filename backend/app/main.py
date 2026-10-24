@@ -19,7 +19,7 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    description="Unified Medical History Platform with Patient Portals, Hospital Records, Break-Glass Emergency Access, and AI Clinical Summaries.",
+    description="AyuSetu connects patient medical histories across participating hospitals with controlled access and clear record provenance.",
     version="1.0.0",
     docs_url=f"{settings.API_V1_STR}/docs",
     openapi_url=f"{settings.API_V1_STR}/openapi.json"
@@ -28,7 +28,7 @@ app = FastAPI(
 # Set CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows all origins for local dev flexibility
+    allow_origins=settings.BACKEND_CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -8,6 +8,7 @@ import {
 import { api } from '../services/api';
 import { MedicalRecord, PatientProfile, AccessGrant, Hospital } from '../types';
 import { TerminologyExplainerModal } from '../components/TerminologyExplainerModal';
+import { SecureRecordViewer } from '../components/SecureRecordViewer';
 
 interface PatientDashboardProps {
   onOpenExplainer: (term?: string) => void;
@@ -43,8 +44,6 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ onOpenExplai
 
   // Document viewer modal state
   const [viewingRecord, setViewingRecord] = useState<MedicalRecord | null>(null);
-  const [documentContent, setDocumentContent] = useState<string | null>(null);
-  const [loadingDoc, setLoadingDoc] = useState(false);
 
   useEffect(() => {
     loadAllData();
@@ -142,22 +141,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ onOpenExplai
     }
   };
 
-  const handleOpenDocViewer = async (rec: MedicalRecord) => {
-    setViewingRecord(rec);
-    setLoadingDoc(true);
-    try {
-      const url = api.getDownloadUrl(rec.id);
-      const res = await fetch(url, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('medivault_token')}` },
-      });
-      const text = await res.text();
-      setDocumentContent(text);
-    } catch {
-      setDocumentContent('Unable to preview document text directly.');
-    } finally {
-      setLoadingDoc(false);
-    }
-  };
+  const handleOpenDocViewer = (rec: MedicalRecord) => setViewingRecord(rec);
 
   const handlePolicyChange = async (newPolicy: string) => {
     try {
@@ -914,50 +898,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ onOpenExplai
         </div>
       )}
 
-      {/* Document Viewer Modal */}
-      {viewingRecord && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full p-6 border border-slate-200 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-100 text-brand-800">
-                  {viewingRecord.source_type} RECORD
-                </span>
-                <h3 className="font-bold text-lg text-slate-900 mt-1">{viewingRecord.title}</h3>
-                <div className="text-xs text-slate-400 mt-0.5">
-                  Date: {viewingRecord.record_date} • {viewingRecord.file_name}
-                </div>
-              </div>
-              <button
-                onClick={() => setViewingRecord(null)}
-                className="text-slate-400 hover:text-slate-600 font-bold text-base p-1"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto my-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-800 whitespace-pre-wrap">
-              {loadingDoc ? 'Loading document stream...' : documentContent}
-            </div>
-
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-400 font-mono text-[10px]">
-                SHA-256 Checksum: {viewingRecord.file_hash}
-              </span>
-              <a
-                href={api.getDownloadUrl(viewingRecord.id)}
-                target="_blank"
-                rel="noreferrer"
-                download={viewingRecord.file_name}
-                className="px-4 py-2 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700 flex items-center space-x-1.5"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Secure File</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      {viewingRecord && <SecureRecordViewer record={viewingRecord} onClose={() => setViewingRecord(null)} />}
     </div>
   );
 };

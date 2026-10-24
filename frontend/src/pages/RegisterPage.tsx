@@ -92,7 +92,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegisterSuccess, o
           <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-3 text-teal-300">
             <Shield className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl font-black">Register on MediVault</h2>
+          <h2 className="text-2xl font-black">Register on AyuSetu</h2>
           <p className="text-xs text-slate-200 mt-1">Unified Health Records & Emergency Platform</p>
 
           {/* Registration Track Tabs */}

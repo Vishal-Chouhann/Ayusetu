@@ -10,7 +10,7 @@ if [ -d "$DIR/tools/node-v20.18.0-linux-x64/bin" ]; then
 fi
 
 echo "=========================================================="
-echo " Starting MediVault — Unified Medical History Platform    "
+echo " Starting AyuSetu — Connected Medical History              "
 echo "=========================================================="
 
 # Check and run database seed if not already present
@@ -26,7 +26,7 @@ if [ ! -d "frontend/dist" ]; then
 fi
 
 echo ""
-echo "🚀 MediVault application is live!"
+echo "🚀 AyuSetu application is live!"
 echo "👉 Full-Stack Application: http://localhost:8000"
 echo "👉 Interactive API Docs:  http://localhost:8000/api/v1/docs"
 echo ""

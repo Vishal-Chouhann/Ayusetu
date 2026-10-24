@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Building2, Stethoscope, Search, AlertTriangle, Shield, CheckCircle2, 
-  Clock, Plus, FileText, Sparkles, AlertCircle, Eye, Download, Edit3, 
+  Clock, Plus, FileText, Sparkles, AlertCircle, Eye, Edit3,
   Lock, RefreshCw, KeyRound, Check, X, ShieldAlert, Zap
 } from 'lucide-react';
 import { api } from '../services/api';
 import { MedicalRecord, User, Clinician } from '../types';
+import { SecureRecordViewer } from '../components/SecureRecordViewer';
 
 interface HospitalDashboardProps {
   user: User;
@@ -74,8 +75,6 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ user, onOp
 
   // Document Viewer
   const [viewingRecord, setViewingRecord] = useState<MedicalRecord | null>(null);
-  const [documentContent, setDocumentContent] = useState<string | null>(null);
-  const [loadingDoc, setLoadingDoc] = useState(false);
 
   // Countdown timer for emergency session
   useEffect(() => {
@@ -318,22 +317,7 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ user, onOp
     }
   };
 
-  const handleOpenDocViewer = async (rec: MedicalRecord) => {
-    setViewingRecord(rec);
-    setLoadingDoc(true);
-    try {
-      const url = api.getDownloadUrl(rec.id, emergencyToken || undefined);
-      const res = await fetch(url, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('medivault_token')}` },
-      });
-      const text = await res.text();
-      setDocumentContent(text);
-    } catch {
-      setDocumentContent('Unable to preview document text directly.');
-    } finally {
-      setLoadingDoc(false);
-    }
-  };
+  const handleOpenDocViewer = (rec: MedicalRecord) => setViewingRecord(rec);
 
   const formatTimer = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -1175,50 +1159,7 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ user, onOp
         </div>
       )}
 
-      {/* Document Viewer Modal */}
-      {viewingRecord && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full p-6 border border-slate-200 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-100 text-brand-800">
-                  {viewingRecord.source_type} RECORD
-                </span>
-                <h3 className="font-bold text-lg text-slate-900 mt-1">{viewingRecord.title}</h3>
-                <div className="text-xs text-slate-400 mt-0.5">
-                  Date: {viewingRecord.record_date} • {viewingRecord.file_name}
-                </div>
-              </div>
-              <button
-                onClick={() => setViewingRecord(null)}
-                className="text-slate-400 hover:text-slate-600 font-bold text-base p-1"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto my-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-800 whitespace-pre-wrap">
-              {loadingDoc ? 'Loading document stream...' : documentContent}
-            </div>
-
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-400 font-mono text-[10px]">
-                SHA-256 Checksum: {viewingRecord.file_hash}
-              </span>
-              <a
-                href={api.getDownloadUrl(viewingRecord.id, emergencyToken || undefined)}
-                target="_blank"
-                rel="noreferrer"
-                download={viewingRecord.file_name}
-                className="px-4 py-2 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700 flex items-center space-x-1.5"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Secure Report</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      {viewingRecord && <SecureRecordViewer record={viewingRecord} emergencyToken={emergencyToken || undefined} onClose={() => setViewingRecord(null)} />}
     </div>
   );
 };

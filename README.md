@@ -1,6 +1,6 @@
-# MediVault — Unified Medical History Platform
+# AyuSetu — One Patient. One Connected Medical History.
 
-**MediVault** is a secure, full-stack medical records management web application designed to help patients maintain lifetime medical history and enable authorized healthcare providers to access records across participating hospitals — including during genuine life-threatening emergencies.
+**AyuSetu** is a full-stack medical records application designed to help patients maintain a connected health history and enable authorized healthcare providers to access records across participating hospitals — including during genuine life-threatening emergencies.
 
 ---
 
@@ -99,9 +99,9 @@ Vite will run at `http://localhost:5173` and automatically proxy `/api` requests
 
 ---
 
-## 👥 Demo Personas & Credentials
+## 👥 Development Demo Personas & Credentials
 
-The application provides instant 1-click login buttons on the landing page, or you can log in manually with:
+The seeded credentials below are for local development demonstrations only. They are public synthetic accounts and must never be used in production. The application provides one-click demo login buttons on the landing page, or you can use these local accounts:
 
 | Role | Name | Email | Password | Details |
 |------|------|-------|----------|---------|

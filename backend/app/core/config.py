@@ -6,7 +6,7 @@ from typing import List
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(case_sensitive=True, env_file=".env", extra="ignore")
 
-    PROJECT_NAME: str = "MediVault — Unified Medical History Platform"
+    PROJECT_NAME: str = "AyuSetu — One Patient. One Connected Medical History."
     API_V1_STR: str = "/api/v1"
     SECRET_KEY: str = os.getenv("SECRET_KEY", "medivault-super-secret-development-key-2026-secure")
     ALGORITHM: str = "HS256"

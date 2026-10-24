@@ -21,7 +21,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onQuickLogin, onNaviga
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
-            MediVault — Unified Medical History Platform
+            AyuSetu — One Patient. One Connected Medical History.
           </h1>
 
           <p className="text-base sm:text-lg text-slate-200 font-normal leading-relaxed">

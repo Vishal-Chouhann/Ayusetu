@@ -1,6 +1,7 @@
 services:
   - type: web
     name: ayusetu-api
+    plan: free
     runtime: python
     buildCommand: pip install -r requirements.txt
     startCommand: alembic -c backend/alembic.ini upgrade head && uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT

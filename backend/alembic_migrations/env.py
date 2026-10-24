@@ -10,7 +10,7 @@ from alembic import context
 # Append project root
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
-from backend.app.core.config import settings
+from backend.app.core.database import connect_args, database_url
 from backend.app.models import Base
 
 # this is the Alembic Config object, which provides
@@ -18,7 +18,10 @@ from backend.app.models import Base
 config = context.config
 
 # Set sqlalchemy.url dynamically from settings
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("%", "%%"))
+config.set_main_option(
+    "sqlalchemy.url",
+    database_url.render_as_string(hide_password=False).replace("%", "%%"),
+)
 
 # Interpret the config file for Python logging.
 if config.config_file_name is not None:
@@ -44,6 +47,7 @@ def run_migrations_online() -> None:
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
+        connect_args=connect_args,
         poolclass=pool.NullPool,
     )
 
@@ -54,7 +58,6 @@ def run_migrations_online() -> None:
 
         with context.begin_transaction():
             context.run_migrations()
-
 
 if context.is_offline_mode():
     run_migrations_offline()

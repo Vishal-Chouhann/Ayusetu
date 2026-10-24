@@ -99,6 +99,52 @@ Vite will run at `http://localhost:5173` and automatically proxy `/api` requests
 
 ---
 
+## ☁️ Deploy the frontend on Vercel with Supabase and a FastAPI host
+
+The React frontend can stay on Vercel. Supabase supplies PostgreSQL and private file storage; the Python FastAPI application needs a separate Python web-service host such as Render. Supabase Edge Functions run TypeScript on Deno, so they are not a host for this existing FastAPI application.
+
+### 1. Create Supabase resources
+
+1. Create a Supabase project and save its database password somewhere secure.
+2. In **Connect**, copy the PostgreSQL connection string. For an IPv4-only API host, use the **Session pooler** connection string. Replace its password with the project database password, URL-encoding special characters if needed. This string is a server secret.
+3. In **Storage**, create a bucket named `medical-records`. Keep it **private**. Set a 15 MiB upload limit and restrict file types to the formats this app accepts (PDF, PNG, JPEG, plain text, and DICOM).
+4. Do not create public read policies for the bucket. The FastAPI service retrieves objects only after its own patient/clinician authorization checks.
+
+### 2. Deploy the API
+
+1. In Render, create a **Web Service** from this repository, using the repository root as the service root. The checked-in `render.yaml` provides the build/start commands and health check.
+2. Enter these service environment variables in Render:
+   - `DATABASE_URL`: the Supabase Session Pooler URI from step 1.
+   - `SUPABASE_URL`: `https://<project-ref>.supabase.co`.
+   - `SUPABASE_SERVICE_ROLE_KEY`: the server-side service-role key from Supabase API settings. Never put it in Vercel or the frontend.
+   - `BACKEND_CORS_ORIGINS`: a JSON array containing your Vercel origin, for example `["https://ayusetu-theta.vercel.app"]`. Add your custom domain here too if you use one.
+   - Render generates `SECRET_KEY`; keep it stable between deploys. `ENVIRONMENT=production` is set by the Blueprint.
+3. Deploy and wait until Render reports the service is live. Check `https://<render-service>.onrender.com/health`; it should return `status: healthy` after verifying the database connection.
+4. The first deploy applies the checked-in Alembic schema migration. Then, in Supabase **SQL Editor**, run `supabase/migrations/202610240001_enable_app_table_rls.sql`. This turns on RLS for the application tables so the Supabase Data API cannot bypass the FastAPI authorization layer. FastAPI connects as the database owner and continues to apply its own authorization checks.
+5. Production starts without demo accounts. To create the first platform administrator, run `backend/bootstrap_admin.py` once from the API service shell after migrations finish. Set `BOOTSTRAP_ADMIN_EMAIL` and a unique `BOOTSTRAP_ADMIN_PASSWORD` in the service environment for that one-time command, then remove those two variables. The script refuses to create a second platform administrator.
+
+### 3. Point Vercel at the API
+
+In the Vercel project that serves `ayusetu-theta.vercel.app`, open **Settings → Environment Variables** and add:
+
+| Variable | Value |
+| --- | --- |
+| `VITE_API_BASE_URL` | `https://<render-service>.onrender.com` (no `/api/v1` suffix) |
+| `VITE_ENABLE_DEMO_LOGIN` | `false` |
+
+Apply these to **Production** (and Preview if desired), then redeploy. Vite embeds `VITE_` values into the built browser code, so only the public API URL belongs there; database URLs and Supabase server keys must stay on Render. For local demos, set `VITE_ENABLE_DEMO_LOGIN=true` in `frontend/.env.local`.
+
+### 4. Verify the deployment
+
+- Open `https://<render-service>.onrender.com/api/v1/docs` and confirm the API docs load.
+- Open the Vercel site, register a test patient, sign in, and check browser Network requests go to the Render API.
+- Upload a synthetic document and confirm it appears in the private `medical-records` Supabase bucket. Confirm the record viewer can retrieve it while signed in and an unauthenticated request is denied.
+- Do not run `backend/seed_data.py` against production. It creates public demonstration accounts and synthetic records. The existing SQLite database and local `data/storage` files are not automatically copied into Supabase; migrate data only through a separately reviewed migration process.
+
+The backend uses server-side authorization and the Supabase service key for private Storage operations. That service key bypasses Storage RLS, so it must remain secret and the API's record authorization checks must remain in place. This setup is for deployment wiring; it does not by itself establish production or clinical readiness.
+
+---
+
 ## 👥 Development Demo Personas & Credentials
 
 The seeded credentials below are for local development demonstrations only. They are public synthetic accounts and must never be used in production. The application provides one-click demo login buttons on the landing page, or you can use these local accounts:

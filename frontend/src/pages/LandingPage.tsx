@@ -10,6 +10,7 @@ interface LandingPageProps {
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onQuickLogin, onNavigate }) => {
+  const demoEnabled = import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true';
   return (
     <div className="space-y-16 pb-20">
       {/* Hero Section */}
@@ -36,13 +37,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onQuickLogin, onNaviga
               <span>Explore Platform</span>
               <ArrowRight className="w-5 h-5 text-brand-600" />
             </button>
-            <button
+            {demoEnabled && <button
               onClick={() => onQuickLogin('PATIENT')}
               className="px-6 py-3.5 rounded-xl font-bold bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 text-teal-100 backdrop-blur-md transition-all flex items-center space-x-2"
             >
               <Zap className="w-5 h-5 text-teal-300" />
               <span>Quick Demo: Patient Portal</span>
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -52,7 +53,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onQuickLogin, onNaviga
       </section>
 
       {/* Interactive Quick-Demo Access Panel */}
-      <section className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
+      {demoEnabled && <section className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
         <div className="text-center max-w-2xl mx-auto mb-8">
           <span className="text-xs font-bold uppercase tracking-widest text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-100">
             Role-Based Interactive Personas
@@ -148,7 +149,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onQuickLogin, onNaviga
             </button>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Core Architectural Innovations */}
       <section className="space-y-8">

@@ -9,6 +9,7 @@ interface LoginPageProps {
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onNavigate }) => {
+  const demoEnabled = import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -90,7 +91,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onNavigate
         </div>
 
         {/* Quick Demo Credentials Banner */}
-        <div className="bg-slate-50 border-b border-slate-200 p-4">
+        {demoEnabled && <div className="bg-slate-50 border-b border-slate-200 p-4">
           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 text-center">
             Click any demo profile to auto-fill credentials:
           </div>
@@ -131,7 +132,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onNavigate
               <div className="text-[10px] text-rose-700 truncate">admin@medivault.gov</div>
             </button>
           </div>
-        </div>
+        </div>}
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-8 space-y-5">

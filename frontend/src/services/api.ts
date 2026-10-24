@@ -1,4 +1,5 @@
-const API_BASE = '/api/v1';
+const configuredApiUrl = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '');
+export const API_BASE = configuredApiUrl ? `${configuredApiUrl}/api/v1` : '/api/v1';
 
 export function getToken(): string | null {
   return localStorage.getItem('medivault_token');
@@ -75,7 +76,7 @@ export const api = {
   },
   amendRecord: (data: any) => request<any>('/records/amend', { method: 'POST', body: JSON.stringify(data) }),
   getDownloadUrl: (recordId: number, emergencyToken?: string) => {
-    const q = emergencyToken ? `?emergency_token=${emergencyToken}` : '';
+    const q = emergencyToken ? `?emergency_token=${encodeURIComponent(emergencyToken)}` : '';
     return `${API_BASE}/records/download/${recordId}${q}`;
   },
 

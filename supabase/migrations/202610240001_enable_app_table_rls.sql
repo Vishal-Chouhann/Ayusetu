@@ -1,0 +1,9 @@
+alter table public.users enable row level security;
+alter table public.patients enable row level security;
+alter table public.hospitals enable row level security;
+alter table public.clinicians enable row level security;
+alter table public.medical_records enable row level security;
+alter table public.medical_facts enable row level security;
+alter table public.access_grants enable row level security;
+alter table public.emergency_sessions enable row level security;
+alter table public.audit_logs enable row level security;

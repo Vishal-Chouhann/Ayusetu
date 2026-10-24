@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Download, FileText, X } from 'lucide-react';
 import { MedicalRecord } from '../types';
-import { getToken } from '../services/api';
+import { api, getToken } from '../services/api';
 
 interface SecureRecordViewerProps {
   record: MedicalRecord;
@@ -21,8 +21,7 @@ export const SecureRecordViewer: React.FC<SecureRecordViewerProps> = ({ record, 
       try {
         const token = getToken();
         if (!token) throw new Error('Your session has expired. Sign in again to view this document.');
-        const query = emergencyToken ? `?emergency_token=${encodeURIComponent(emergencyToken)}` : '';
-        const response = await fetch(`/api/v1/records/download/${record.id}${query}`, {
+        const response = await fetch(api.getDownloadUrl(record.id, emergencyToken), {
           headers: { Authorization: `Bearer ${token}` },
           signal: controller.signal,
         });

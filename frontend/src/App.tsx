@@ -130,6 +130,7 @@ export const App: React.FC = () => {
   // Quick-login for demos (clears any prior session first)
   // -------------------------------------------------------------------
   const handleQuickLogin = async (role: string) => {
+    if (import.meta.env.VITE_ENABLE_DEMO_LOGIN !== 'true') return;
     // Clear any prior session
     clearToken();
     setUser(null);

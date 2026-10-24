@@ -1,4 +1,6 @@
 import os
+import hashlib
+import hmac
 import datetime
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, status, Response
@@ -208,7 +210,8 @@ async def patient_upload_record(
     relative_path, sha256_hash, file_size = storage_service.save_file(
         content=file_bytes,
         original_filename=file.filename or "personal_record.pdf",
-        patient_id=patient.id
+        patient_id=patient.id,
+        content_type=file.content_type or "application/octet-stream",
     )
 
     rec_date = datetime.date.today()
@@ -310,7 +313,8 @@ async def clinician_upload_record(
     relative_path, sha256_hash, file_size = storage_service.save_file(
         content=file_bytes,
         original_filename=file.filename or "hospital_record.pdf",
-        patient_id=patient.id
+        patient_id=patient.id,
+        content_type=file.content_type or "application/octet-stream",
     )
 
     rec_date = datetime.date.today()
@@ -571,6 +575,9 @@ def download_record_document(
         content = storage_service.read_file(record.file_path)
     except FileNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File content not found in secure storage")
+
+    if not hmac.compare_digest(hashlib.sha256(content).hexdigest(), record.file_hash):
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Stored document failed its integrity check")
 
     log_audit(
         db=db,

@@ -42,17 +42,56 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   });
 
   if (!response.ok) {
-    let errorDetail = 'An error occurred during request';
+    let errorPayload: unknown = null;
+    const responseText = await response.text();
     try {
-      const errJson = await response.json();
-      errorDetail = errJson.detail || errJson.message || JSON.stringify(errJson);
+      errorPayload = responseText ? JSON.parse(responseText) : null;
     } catch {
-      errorDetail = await response.text();
+      errorPayload = responseText;
     }
-    throw new Error(errorDetail);
+    throw new Error(formatApiError(errorPayload, response.status));
   }
 
   return response.json();
+}
+
+function formatApiError(payload: unknown, status: number): string {
+  if (typeof payload === 'string') {
+    return payload.trim() || `Request failed (${status}).`;
+  }
+
+  if (Array.isArray(payload)) {
+    const messages = payload.flatMap((item) => {
+      if (typeof item === 'string') return [item];
+      if (!item || typeof item !== 'object') return [];
+
+      const error = item as Record<string, unknown>;
+      const location = Array.isArray(error.loc)
+        ? error.loc.filter((part) => part !== 'body' && part !== 'query').join('.')
+        : '';
+      const message = typeof error.msg === 'string'
+        ? error.msg
+        : typeof error.message === 'string'
+          ? error.message
+          : '';
+
+      return message ? [location ? `${location}: ${message}` : message] : [];
+    });
+
+    if (messages.length) return messages.join('; ');
+  }
+
+  if (payload && typeof payload === 'object') {
+    const error = payload as Record<string, unknown>;
+    for (const key of ['detail', 'message', 'error', 'msg']) {
+      if (error[key] !== undefined && error[key] !== null) {
+        const message = formatApiError(error[key], status);
+        if (message) return message;
+      }
+    }
+  }
+
+  return `Request failed (${status}).`;
 }
 
 export const api = {

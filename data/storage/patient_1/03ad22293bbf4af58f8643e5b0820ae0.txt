@@ -1,0 +1,25 @@
+APOLLO HEALTH CITY - CARDIOLOGY DISCHARGE SUMMARY
+Patient: Ramesh Kumar | Health ID: MV-PAT-2026-104928 | DOB: 14/05/1982
+Consultant: Dr. Sneha Reddy, MD, DM Cardiology
+Date: 15/01/2026
+
+DIAGNOSES:
+1. Essential Hypertension - Stage 2
+2. Dyslipidemia
+
+VITALS & INVESTIGATIONS:
+Blood Pressure: 142/90 mmHg
+Heart Rate: 76 bpm
+Total Cholesterol: 220 mg/dL
+LDL: 140 mg/dL
+ECG: Normal sinus rhythm, no ST changes.
+
+ALLERGIES:
+Documented Allergy: Severe hypersensitivity to Penicillin (Causes urticaria).
+
+DISCHARGE MEDICATIONS:
+1. Amlodipine 5mg OD PO in morning
+2. Atorvastatin 20mg HS PO at bedtime
+
+FOLLOW UP:
+Review in 4 weeks with BP chart.

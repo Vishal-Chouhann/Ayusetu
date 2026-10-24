@@ -1,0 +1,19 @@
+YASHODA HOSPITALS - CLINICAL BIOCHEMISTRY REPORT
+Patient: Ramesh Kumar | Health ID: MV-PAT-2026-104928 | Age: 43 / M
+Ref Doctor: Dr. Vikram Joshi
+Date: 10/02/2026
+
+LABORATORY INVESTIGATION RESULTS:
+Test Name                       Observed Value      Biological Reference
+-------------------------------------------------------------------------
+Fasting Blood Sugar (FBS)       138 mg/dL           70 - 100 mg/dL
+HbA1c                           7.1 %               < 5.7 % Normal
+Serum Creatinine                1.0 mg/dL           0.7 - 1.3 mg/dL
+Blood Urea                      24 mg/dL            15 - 40 mg/dL
+Hemoglobin                      14.2 g/dL           13.0 - 17.0 g/dL
+
+CLINICAL IMPRESSION:
+Type 2 Diabetes Mellitus - Moderate Glycemic Control.
+
+RECOMMENDED THERAPY:
+Metformin 500mg BD PO with meals.
